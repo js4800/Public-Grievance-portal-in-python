@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Submit Complaint</h2>
+
+<form method="POST" enctype="multipart/form-data" class="complaint-form">
+    <label>Description:</label>
+    <textarea name="description" required placeholder="Describe your issue..."></textarea>
+
+    <label>Location:</label>
+    <input type="text" name="location" required placeholder="Enter location">
+
+    <label>Attach Photo:</label>
+    <input type="file" name="photo" accept="image/*" id="photo-input">
+
+    <div class="camera-section">
+        <video id="camera" autoplay></video>
+        <button type="button" id="capture-btn">📷 Capture from Camera</button>
+        <canvas id="canvas" style="display:none;"></canvas>
+    </div>
+
+    <button type="submit" class="submit-btn">Submit Complaint</button>
+</form>
+
+<h3>Your Complaints</h3>
+{% if complaints %}
+    {% for c in complaints %}
+    <div class="complaint-card">
+        <div>
+            <p><strong>Description:</strong> {{ c.description }}</p>
+            <p><strong>Location:</strong> {{ c.location }}</p>
+            <p><strong>Status:</strong>
+                {% if c.status == 'Pending' %}
+                    <span class="status-pending">{{ c.status }}</span>
+                {% elif c.status == 'In Progress' %}
+                    <span class="status-inprogress">{{ c.status }}</span>
+                {% elif c.status == 'Resolved' %}
+                    <span class="status-resolved">{{ c.status }}</span>
+                {% endif %}
+            </p>
+        </div>
+        {% if c.photo %}
+        <img src="{{ url_for('static', filename='uploads/' ~ c.photo) }}" class="complaint-photo">
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+<p>No complaints submitted yet.</p>
+{% endif %}
+
+<script>
+    // Camera logic
+    const video = document.getElementById('camera');
+    const canvas = document.getElementById('canvas');
+    const captureBtn = document.getElementById('capture-btn');
+    const photoInput = document.getElementById('photo-input');
+
+    // Request camera access
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => { video.srcObject = stream; })
+        .catch(err => { console.error("Camera access denied:", err); });
+
+    // Capture photo
+    captureBtn.addEventListener('click', () => {
+        const context = canvas.getContext('2d');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(blob => {
+            const file = new File([blob], "captured_photo.png", { type: "image/png" });
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            photoInput.files = dataTransfer.files;
+            alert("📸 Photo captured and attached!");
+        });
+    });
+</script>
+{% endblock %}

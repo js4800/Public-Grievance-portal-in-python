@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="home">
+    <h1>Welcome to the Grievance Portal</h1>
+    <p>Submit and track your complaints easily.</p>
+    <div class="home-buttons">
+        {% if not session.get('role') %}
+            <a href="{{ url_for('register') }}" class="btn">Register</a>
+            <a href="{{ url_for('login') }}" class="btn">Login</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
